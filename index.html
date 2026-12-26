@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG HDB Grant & MSR/TDSR — offline Singapore calculator for HDB Enhanced CPF Housing Grant (EHG up to S$120k), 30% MSR, and 55% TDSR loan eligibility at MAS stress-test rates.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG HDB Grant &amp; MSR/TDSR">
+  <meta property="og:description" content="Calculate Singapore HDB Enhanced CPF Housing Grant (EHG up to S$120k), 30% MSR, and 55% TDSR loan eligibility offline.">
+  <title>SG HDB Grant &amp; MSR/TDSR</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG HDB Grant &amp; MSR/TDSR</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroEhgLabel">Enhanced CPF Housing Grant (EHG)</span>
+        <span id="statusPill" class="status-pill" data-status="ok">EHG Eligible · MSR Cap</span>
+      </div>
+
+      <div class="hero-split">
+        <div class="hero-col">
+          <output id="ehgValue" dir="ltr">S$40,000</output>
+          <span id="ehgSub" class="sub-metric"></span>
+          <span id="ehgNextStep" class="next-step-note" hidden></span>
+        </div>
+        <div class="hero-col hero-col-right">
+          <span class="label" data-text="heroLoanLabel">Max Eligible Loan</span>
+          <output id="maxLoanValue" dir="ltr">S$411,208</output>
+          <span id="loanSub" class="sub-metric"></span>
+          <span id="loanActualSub" class="sub-metric"></span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span id="heroPriceLabel" class="muted">Max Flat Price (75% LTV)</span>
+        <strong id="maxPriceValue" class="num" dir="ltr">S$548,277</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="profileLabel">Applicant Profile</span>
+        <div class="profile-grid" role="group">
+          <button type="button" class="seg-btn" data-profile="family">
+            <strong data-text="profileFamily">First-Timer Family</strong>
+            <small data-text="profileFamilySub">Up to S$120k · ≤ S$9k</small>
+          </button>
+          <button type="button" class="seg-btn" data-profile="single">
+            <strong data-text="profileSingle">Single (35+)</strong>
+            <small data-text="profileSingleSub">Up to S$60k · ≤ S$4.5k</small>
+          </button>
+          <button type="button" class="seg-btn" data-profile="mixed">
+            <strong data-text="profileMixed">1st + 2nd Timer</strong>
+            <small data-text="profileMixedSub">Up to S$60k · Half assessed</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="loanTypeLabel">Loan &amp; MAS Stress Rate</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-loan-type="hdb" data-text="loanHdb">HDB Loan (3.0% stress / 2.6% actual)</button>
+          <button type="button" class="mode-btn" data-loan-type="bank" data-text="loanBank">Bank Loan (4.0% MAS stress floor)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="income" class="label" data-text="incomeLabel">Gross Monthly Household Income (SGD)</label>
+          <div class="stepper">
+            <button id="incomeDown" type="button" aria-label="-500">−500</button>
+            <input id="income" type="number" inputmode="numeric" min="0" max="20000" step="100" value="6500">
+            <button id="incomeUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="incomeRange" type="range" min="0" max="14000" step="100" value="6500" aria-label="Household income slider">
+        </div>
+
+        <div class="field">
+          <label for="debt" class="label" data-text="debtLabel">Existing Monthly Debts (SGD)</label>
+          <div class="stepper">
+            <button id="debtDown" type="button" aria-label="-200">−200</button>
+            <input id="debt" type="number" inputmode="numeric" min="0" max="15000" step="50" value="400">
+            <button id="debtUp" type="button" aria-label="+200">+200</button>
+          </div>
+          <input id="debtRange" type="range" min="0" max="6000" step="50" value="400" aria-label="Monthly debts slider">
+          <small class="muted" data-text="debtHint"></small>
+        </div>
+      </div>
+
+      <div class="tenure-row" role="group" aria-label="Loan Tenure">
+        <span class="shift-label" data-text="tenureLabel">Loan Tenure</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-tenure="15" data-text="tenure15">15y</button>
+          <button type="button" class="pill-sm" data-tenure="20" data-text="tenure20">20y</button>
+          <button type="button" class="pill-sm" data-tenure="25" data-text="tenure25">25y</button>
+          <button type="button" class="pill-sm" data-tenure="30" data-text="tenure30">30y</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">EHG Grant Step-Down &amp; Max Loan Curve</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-ehg"></i><span data-text="legendEhg">EHG Grant</span></span>
+          <span class="leg-item"><i class="swatch swatch-loan"></i><span data-text="legendLoan">Max Loan (×10)</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="grantSvg" viewBox="0 0 640 246" role="img" aria-label="HDB EHG grant and loan curve"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectIncome" class="label" data-text="inspectLabel">Inspect monthly income</label>
+        <strong id="inspectVal" class="num" dir="ltr">S$6,500</strong>
+      </div>
+      <input id="inspectIncome" type="range" min="500" max="14000" step="250" value="6500">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdEhg">EHG Grant</span>
+          <strong id="bdEhgVal" class="num accent-text" dir="ltr">S$40,000</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMsr">30% MSR Limit</span>
+          <strong id="bdMsrVal" class="num" dir="ltr">S$1,950</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTdsr">55% TDSR Left</span>
+          <strong id="bdTdsrVal" class="num" dir="ltr">S$3,175</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdDownpayLabel">Downpayment (25%)</span>
+          <strong id="bdDownpayVal" class="num" dir="ltr">S$137,069</strong>
+          <small id="bdDownpaySub" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+          <span data-text="share">Share Result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2025–2026 Singapore Policy Constants</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-bto-grant.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-bto-grant&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
