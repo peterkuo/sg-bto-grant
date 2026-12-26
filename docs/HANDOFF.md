@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-bto-grant
 ## 已知限制與下一步
 - 未包含 CPF Housing Grant (Resale Families/Singles) 或 Proximity Housing Grant (PHG) 等轉售組屋額外津貼，專注於 EHG 與 MSR/TDSR 核心貸款資格試算。
 - 待 GH 發布員統一完成 GitHub 建倉、推送 `main`、啟用 Pages 並投遞 `directory-queue`；日後轉正（移除 `Beta`）前須補足 18 語系介面與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T19:39:26.248Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sg-bto-grant（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sg-bto-grant/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sg-bto-grant --sync --queue` 投遞至 `webApps` 待合批收錄。
