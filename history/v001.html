@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG HDB Grant & MSR/TDSR — offline Singapore calculator for HDB Enhanced CPF Housing Grant (EHG up to S$120k), 30% MSR, and 55% TDSR loan eligibility at MAS stress-test rates.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG HDB Grant &amp; MSR/TDSR">
+  <meta property="og:description" content="Calculate Singapore HDB Enhanced CPF Housing Grant (EHG up to S$120k), 30% MSR, and 55% TDSR loan eligibility offline.">
+  <title>SG HDB Grant &amp; MSR/TDSR</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --gold: #8a631c;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="near_ceiling"],
+.status-pill[data-status="tdsr_bound"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="over_ehg"],
+.status-pill[data-status="blocked"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.hero-col {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+#ehgValue, #maxLoanValue {
+  font-size: clamp(1.75rem, 5.5vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+#ehgValue { color: var(--accent) }
+
+.sub-metric {
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.next-step-note {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+}
+.next-step-note[hidden] { display: none }
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.94rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong { font-size: 0.88rem }
+.seg-btn small { font-size: 0.72rem; color: var(--muted); line-height: 1.2 }
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.seg-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.tenure-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shift-label { font-size: 0.84rem; font-weight: 600; color: var(--muted) }
+
+.pill-row { display: flex; gap: 6px }
+
+.pill-sm {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title { margin: 0; font-size: 0.96rem; font-weight: 700 }
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item { display: inline-flex; align-items: center; gap: 4px }
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-ehg { background: var(--accent) }
+.swatch-loan { border-top: 2px dashed var(--gold); height: 0 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#grantSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.inspect-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span { font-size: 0.74rem; color: var(--muted) }
+.bd-cell strong { font-size: 0.92rem }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .hero-split { grid-template-columns: 1fr }
+  .profile-grid { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG HDB Grant &amp; MSR/TDSR</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroEhgLabel">Enhanced CPF Housing Grant (EHG)</span>
+        <span id="statusPill" class="status-pill" data-status="ok">EHG Eligible · MSR Cap</span>
+      </div>
+
+      <div class="hero-split">
+        <div class="hero-col">
+          <output id="ehgValue" dir="ltr">S$40,000</output>
+          <span id="ehgSub" class="sub-metric"></span>
+          <span id="ehgNextStep" class="next-step-note" hidden></span>
+        </div>
+        <div class="hero-col hero-col-right">
+          <span class="label" data-text="heroLoanLabel">Max Eligible Loan</span>
+          <output id="maxLoanValue" dir="ltr">S$411,208</output>
+          <span id="loanSub" class="sub-metric"></span>
+          <span id="loanActualSub" class="sub-metric"></span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span id="heroPriceLabel" class="muted">Max Flat Price (75% LTV)</span>
+        <strong id="maxPriceValue" class="num" dir="ltr">S$548,277</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="profileLabel">Applicant Profile</span>
+        <div class="profile-grid" role="group">
+          <button type="button" class="seg-btn" data-profile="family">
+            <strong data-text="profileFamily">First-Timer Family</strong>
+            <small data-text="profileFamilySub">Up to S$120k · ≤ S$9k</small>
+          </button>
+          <button type="button" class="seg-btn" data-profile="single">
+            <strong data-text="profileSingle">Single (35+)</strong>
+            <small data-text="profileSingleSub">Up to S$60k · ≤ S$4.5k</small>
+          </button>
+          <button type="button" class="seg-btn" data-profile="mixed">
+            <strong data-text="profileMixed">1st + 2nd Timer</strong>
+            <small data-text="profileMixedSub">Up to S$60k · Half assessed</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="loanTypeLabel">Loan &amp; MAS Stress Rate</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-loan-type="hdb" data-text="loanHdb">HDB Loan (3.0% stress / 2.6% actual)</button>
+          <button type="button" class="mode-btn" data-loan-type="bank" data-text="loanBank">Bank Loan (4.0% MAS stress floor)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="income" class="label" data-text="incomeLabel">Gross Monthly Household Income (SGD)</label>
+          <div class="stepper">
+            <button id="incomeDown" type="button" aria-label="-500">−500</button>
+            <input id="income" type="number" inputmode="numeric" min="0" max="20000" step="100" value="6500">
+            <button id="incomeUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="incomeRange" type="range" min="0" max="14000" step="100" value="6500" aria-label="Household income slider">
+        </div>
+
+        <div class="field">
+          <label for="debt" class="label" data-text="debtLabel">Existing Monthly Debts (SGD)</label>
+          <div class="stepper">
+            <button id="debtDown" type="button" aria-label="-200">−200</button>
+            <input id="debt" type="number" inputmode="numeric" min="0" max="15000" step="50" value="400">
+            <button id="debtUp" type="button" aria-label="+200">+200</button>
+          </div>
+          <input id="debtRange" type="range" min="0" max="6000" step="50" value="400" aria-label="Monthly debts slider">
+          <small class="muted" data-text="debtHint"></small>
+        </div>
+      </div>
+
+      <div class="tenure-row" role="group" aria-label="Loan Tenure">
+        <span class="shift-label" data-text="tenureLabel">Loan Tenure</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-tenure="15" data-text="tenure15">15y</button>
+          <button type="button" class="pill-sm" data-tenure="20" data-text="tenure20">20y</button>
+          <button type="button" class="pill-sm" data-tenure="25" data-text="tenure25">25y</button>
+          <button type="button" class="pill-sm" data-tenure="30" data-text="tenure30">30y</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">EHG Grant Step-Down &amp; Max Loan Curve</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-ehg"></i><span data-text="legendEhg">EHG Grant</span></span>
+          <span class="leg-item"><i class="swatch swatch-loan"></i><span data-text="legendLoan">Max Loan (×10)</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="grantSvg" viewBox="0 0 640 246" role="img" aria-label="HDB EHG grant and loan curve"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectIncome" class="label" data-text="inspectLabel">Inspect monthly income</label>
+        <strong id="inspectVal" class="num" dir="ltr">S$6,500</strong>
+      </div>
+      <input id="inspectIncome" type="range" min="500" max="14000" step="250" value="6500">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdEhg">EHG Grant</span>
+          <strong id="bdEhgVal" class="num accent-text" dir="ltr">S$40,000</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMsr">30% MSR Limit</span>
+          <strong id="bdMsrVal" class="num" dir="ltr">S$1,950</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTdsr">55% TDSR Left</span>
+          <strong id="bdTdsrVal" class="num" dir="ltr">S$3,175</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdDownpayLabel">Downpayment (25%)</span>
+          <strong id="bdDownpayVal" class="num" dir="ltr">S$137,069</strong>
+          <small id="bdDownpaySub" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+          <span data-text="share">Share Result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2025–2026 Singapore Policy Constants</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-bto-grant&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) + Simplified Chinese (zh-CN).
+// Unsupported primary browser languages (including zh-TW/zh-HK) fall back to English per languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG HDB Grant & MSR/TDSR",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "statusOk": "EHG Eligible · MSR Cap",
+    "statusNearCeiling": "Near EHG Ceiling",
+    "statusTdsrBound": "TDSR-Bound (Debt Impact)",
+    "statusOverEhg": "Above EHG Ceiling",
+    "statusBlocked": "Zero Loan Capacity",
+    "heroEhgLabel": "Enhanced CPF Housing Grant (EHG)",
+    "heroLoanLabel": "Max Eligible Loan",
+    "heroPriceLabel": "Max Flat Price ({ltv}% LTV)",
+    "ehgZeroNoIncome": "Requires 12 months continuous employment income",
+    "ehgZeroOver": "Exceeds S${ceiling}/mo EHG income ceiling",
+    "ehgTierTag": "Tier S${min}–S${max} · S${headroom} below ceiling",
+    "ehgNextStep": "Drop ≤ S${prevCap}/mo for +S${diff} EHG",
+    "loanStressNote": "Cap S${monthly}/mo ({rule}) @ {rate}% stress · {tenure}y",
+    "loanActualNote": "Est. HDB 2.6% actual: S${actual}/mo",
+    "tenureClampedNote": "HDB loan capped at 25y",
+    "bankLtvReducedNote": "55% LTV (>25y bank tenure)",
+    "profileLabel": "Applicant Profile",
+    "profileFamily": "First-Timer Family",
+    "profileFamilySub": "Up to S$120k · ≤ S$9k",
+    "profileSingle": "Single (35+)",
+    "profileSingleSub": "Up to S$60k · ≤ S$4.5k",
+    "profileMixed": "1st + 2nd Timer",
+    "profileMixedSub": "Up to S$60k · Half assessed",
+    "loanTypeLabel": "Loan & MAS Stress Rate",
+    "loanHdb": "HDB Loan (3.0% stress / 2.6% actual)",
+    "loanBank": "Bank Loan (4.0% MAS stress floor)",
+    "incomeLabel": "Gross Monthly Household Income (SGD)",
+    "debtLabel": "Existing Monthly Debts (SGD)",
+    "debtHint": "Car, student, personal loans & credit cards (affects 55% TDSR)",
+    "tenureLabel": "Loan Tenure",
+    "tenure15": "15y",
+    "tenure20": "20y",
+    "tenure25": "25y",
+    "tenure30": "30y",
+    "ruleMsr": "30% MSR",
+    "ruleTdsr": "55% TDSR",
+    "ruleEqual": "MSR = TDSR",
+    "ruleZero": "0 Capacity",
+    "chartTitle": "EHG Grant Step-Down & Max Loan Curve",
+    "legendEhg": "EHG Grant",
+    "legendLoan": "Max Loan (×10)",
+    "inspectLabel": "Inspect monthly income",
+    "bdEhg": "EHG Grant",
+    "bdMsr": "30% MSR Limit",
+    "bdTdsr": "55% TDSR Left",
+    "bdDownpay": "Downpayment ({pct}%)",
+    "downpaySubHdb": "After EHG: S${rem} CPF/Cash",
+    "downpaySubBank": "Incl. S${cash} min cash ({cashPct}%)",
+    "share": "Share Result",
+    "reset": "Reset",
+    "shareCopied": "Result summary copied to clipboard.",
+    "shareFailed": "Unable to share or copy summary.",
+    "resetDone": "Inputs reset to defaults.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Singapore HDB EHG Aug 2024–2026 & MAS MSR/TDSR rules). Not official HDB, CPF, MAS, or legal/financial advice.",
+    "rulesHeading": "2025–2026 Singapore Policy Constants",
+    "rulesBody": "EHG offers up to S$120,000 for First-Timer Families (income ceiling S$9,000/mo) and up to S$60,000 for Singles 35+ (ceiling S$4,500/mo) or First+Second Timer couples (half of combined income ≤ S$4,500/mo). Requires 12 months continuous employment. MAS caps HDB/EC mortgage repayments at 30% MSR and total monthly debt obligations at 55% TDSR, evaluated at 3.0% (HDB loan) or 4.0% (bank loan) stress-test rates with 75% LTV (55% LTV if bank tenure >25y).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built exclusively for Singapore public housing (HDB BTO / Resale) and MAS residential lending rules (SG). Calculations run 100% locally in your browser with zero data upload. Confirm final HDB Flat Eligibility (HFE) letter, CPF OA balances, and bank In-Principle Approval (IPA) directly with HDB and licensed lenders.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡组屋津贴与 MSR/TDSR",
+    "regionBadge": "仅限新加坡",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "说明与法规",
+    "close": "关闭",
+    "statusOk": "符合 EHG · 受 MSR 约束",
+    "statusNearCeiling": "接近 EHG 收入顶限",
+    "statusTdsrBound": "受 TDSR 约束（现有债务影响）",
+    "statusOverEhg": "超出 EHG 收入顶限",
+    "statusBlocked": "可贷额度为零",
+    "heroEhgLabel": "加强版公积金购屋津贴 (EHG)",
+    "heroLoanLabel": "最高可贷额度",
+    "heroPriceLabel": "对应最高房价 ({ltv}% LTV)",
+    "ehgZeroNoIncome": "须具备连续 12 个月受雇收入",
+    "ehgZeroOver": "超出 S${ceiling}/月 EHG 收入顶限",
+    "ehgTierTag": "S${min}–S${max} 档位 · 距顶限余 S${headroom}",
+    "ehgNextStep": "月入 ≤ S${prevCap} 可多拿 S${diff} EHG",
+    "loanStressNote": "月供上限 S${monthly} ({rule}) @ {rate}% 压力测试 · {tenure} 年",
+    "loanActualNote": "按 HDB 实际 2.6% 估算月供：S${actual}/月",
+    "tenureClampedNote": "建屋局贷款上限为 25 年",
+    "bankLtvReducedNote": "银行贷款超 25 年 LTV 降至 55%",
+    "profileLabel": "申请身份类型",
+    "profileFamily": "首次购屋家庭/夫妻",
+    "profileFamilySub": "最高 S$120k · ≤ S$9k",
+    "profileSingle": "单身公民 (35岁+)",
+    "profileSingleSub": "最高 S$60k · ≤ S$4.5k",
+    "profileMixed": "首购 + 二次购屋",
+    "profileMixedSub": "最高 S$60k · 收入折半评估",
+    "loanTypeLabel": "贷款类型与 MAS 压力测试利率",
+    "loanHdb": "建屋局贷款 (3.0% 压测 / 2.6% 实率)",
+    "loanBank": "银行贷款 (4.0% MAS 压测底线)",
+    "incomeLabel": "家庭月总收入 (SGD)",
+    "debtLabel": "现有每月债务支出 (SGD)",
+    "debtHint": "车贷、学贷、个人贷款与信用卡最低还款（计入 55% TDSR）",
+    "tenureLabel": "贷款年限",
+    "tenure15": "15年",
+    "tenure20": "20年",
+    "tenure25": "25年",
+    "tenure30": "30年",
+    "ruleMsr": "30% MSR",
+    "ruleTdsr": "55% TDSR",
+    "ruleEqual": "MSR = TDSR",
+    "ruleZero": "额度归零",
+    "chartTitle": "EHG 津贴阶梯与最高可贷曲线",
+    "legendEhg": "EHG 津贴",
+    "legendLoan": "最高贷款 (÷10)",
+    "inspectLabel": "查看指定月收入档位",
+    "bdEhg": "EHG 津贴",
+    "bdMsr": "30% MSR 上限",
+    "bdTdsr": "55% TDSR 余额",
+    "bdDownpay": "首付比例 ({pct}%)",
+    "downpaySubHdb": "扣 EHG 后自备：S${rem} CPF/现金",
+    "downpaySubBank": "含最低现金 S${cash} ({cashPct}%)",
+    "share": "分享结果",
+    "reset": "重置",
+    "shareCopied": "试算摘要已复制到剪贴板。",
+    "shareFailed": "无法分享或复制摘要。",
+    "resetDone": "已恢复默认参数。",
+    "undo": "撤销",
+    "disclaimerShort": "仅限本机估算参考（新加坡 HDB EHG 2024年8月–2026年现行规则及 MAS MSR/TDSR 标准），非正式法律、税务或财务意见。",
+    "rulesHeading": "2025–2026 新加坡官方计算依据",
+    "rulesBody": "加强版公积金购屋津贴 (EHG)：首次购屋家庭最高 S$120,000（家庭月入顶限 S$9,000），单身 35 岁以上最高 S$60,000（月入顶限 S$4,500），首购+二次购屋夫妻按总月入一半评估（折半月入 ≤ S$4,500，最高 S$60,000）；须连续受雇满 12 个月。MAS 规定购买 HDB/EC 房贷月供不可超过月入 30% (MSR)，所有月度总债务不可超过 55% (TDSR)；建屋局贷款按 3.0% 评估（实际 2.6%），银行贷款按 4.0% 压力测试利率评估，最高贷款成数 (LTV) 为 75%（银行年限超 25 年降至 55%）。",
+    "regionHeading": "适用地区与免责声明",
+    "regionNotice": "本工具仅适用于新加坡建屋局组屋 (HDB BTO / 转售组屋) 津贴与新加坡金管局 (MAS) 房贷资格估算 (SG)。所有计算完全在您的设备本地运行，绝不上传个人收入数据。实际批核请以 HDB 购屋资格通知书 (HFE)、公积金普通户头余额及银行原则性批准 (IPA) 为准。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "feedback": "反馈问题／建议／许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const norm = String(tag).trim().toLowerCase().replaceAll('_', '-');
+  if (norm === 'en' || norm.startsWith('en-')) return 'en';
+  // Explicitly match Simplified Chinese / Singapore Chinese, while letting zh-TW/zh-HK/zh-Hant fall back to English.
+  if (norm === 'zh' || norm === 'zh-cn' || norm === 'zh-sg' || norm === 'zh-hans' || norm.startsWith('zh-hans-')) {
+    return 'zh-CN';
+  }
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Singapore HDB Enhanced CPF Housing Grant (EHG, Aug 2024 - 2026) & MAS MSR/TDSR Engine.
+// Pure math module: zero DOM dependencies, usable in browser and Node tests.
+
+const EHG_FAMILY_TIERS = Object.freeze([
+  [1500, 120000],
+  [2000, 110000],
+  [2500, 105000],
+  [3000, 95000],
+  [3500, 90000],
+  [4000, 80000],
+  [4500, 70000],
+  [5000, 65000],
+  [5500, 55000],
+  [6000, 50000],
+  [6500, 40000],
+  [7000, 30000],
+  [7500, 25000],
+  [8000, 20000],
+  [8500, 10000],
+  [9000, 5000]
+]);
+
+const MSR_RATIO = 0.30;
+const TDSR_RATIO = 0.55;
+const HDB_STRESS_RATE = 0.03;
+const HDB_ACTUAL_RATE = 0.026;
+const BANK_STRESS_RATE = 0.04;
+const BTO_INCOME_CEILING_FAMILY = 14000;
+const BTO_INCOME_CEILING_SINGLE = 7000;
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(raw = {}) {
+  const profile = ['family', 'single', 'mixed'].includes(raw.profile) ? raw.profile : 'family';
+  const loanType = ['hdb', 'bank'].includes(raw.loanType) ? raw.loanType : 'hdb';
+  const tenureYears = [15, 20, 25, 30].includes(Number(raw.tenureYears)) ? Number(raw.tenureYears) : 25;
+  const householdIncome = Math.round(clampNumber(raw.householdIncome, 0, 20000, 6500));
+  const existingDebt = Math.round(clampNumber(raw.existingDebt, 0, 15000, 400));
+  const inspectIncome = Math.round(clampNumber(raw.inspectIncome, 500, 16000, householdIncome || 6500));
+  return {
+    schemaVersion: 1,
+    profile,
+    loanType,
+    tenureYears,
+    householdIncome,
+    existingDebt,
+    inspectIncome
+  };
+}
+
+function computeEHG(income, profile = 'family') {
+  const cleanIncome = Math.max(0, Number(income) || 0);
+  const isSingle = profile === 'single';
+  const isMixed = profile === 'mixed';
+  const ceiling = isSingle ? 4500 : 9000;
+  const maxGrant = isSingle || isMixed ? 60000 : 120000;
+  const btoCeiling = isSingle ? BTO_INCOME_CEILING_SINGLE : BTO_INCOME_CEILING_FAMILY;
+
+  if (cleanIncome <= 0) {
+    return {
+      amount: 0,
+      ceiling,
+      maxGrant,
+      btoCeiling,
+      eligible: false,
+      reason: 'no_income',
+      tierMin: 0,
+      tierMax: 0,
+      nextHigherGrant: null,
+      nextLowerThreshold: null,
+      headroomToCeiling: ceiling
+    };
+  }
+
+  // Singles use half the income brackets and half the grant amounts.
+  // First-Timer + Second-Timer couples assess half of combined income on the Singles scale
+  // (equivalent to full combined income on family brackets with half grant amount).
+  const scaleFactor = isSingle ? 0.5 : 1;
+  const grantFactor = isSingle || isMixed ? 0.5 : 1;
+
+  for (let i = 0; i < EHG_FAMILY_TIERS.length; i++) {
+    const [rawCap, rawGrant] = EHG_FAMILY_TIERS[i];
+    const cap = rawCap * scaleFactor;
+    const prevCap = i === 0 ? 0 : EHG_FAMILY_TIERS[i - 1][0] * scaleFactor;
+    const grant = Math.round(rawGrant * grantFactor);
+    if (cleanIncome <= cap) {
+      const prevGrant = i > 0 ? Math.round(EHG_FAMILY_TIERS[i - 1][1] * grantFactor) : null;
+      return {
+        amount: grant,
+        ceiling,
+        maxGrant,
+        btoCeiling,
+        eligible: true,
+        reason: 'eligible',
+        tierMin: i === 0 ? 1 : prevCap + 1,
+        tierMax: cap,
+        nextHigherGrant: prevGrant,
+        nextLowerThreshold: i > 0 ? prevCap : null,
+        headroomToCeiling: ceiling - cleanIncome
+      };
+    }
+  }
+
+  return {
+    amount: 0,
+    ceiling,
+    maxGrant,
+    btoCeiling,
+    eligible: false,
+    reason: 'over_ceiling',
+    tierMin: ceiling + 1,
+    tierMax: Infinity,
+    nextHigherGrant: Math.round(EHG_FAMILY_TIERS[EHG_FAMILY_TIERS.length - 1][1] * grantFactor),
+    nextLowerThreshold: ceiling,
+    headroomToCeiling: ceiling - cleanIncome
+  };
+}
+
+function pvFromMonthly(monthlyPayment, annualRate, years) {
+  const m = Math.max(0, Number(monthlyPayment) || 0);
+  const n = Math.max(0, Math.round((Number(years) || 0) * 12));
+  if (m <= 0 || n <= 0) return 0;
+  const r = (Number(annualRate) || 0) / 12;
+  if (r <= 0) return m * n;
+  return m * ((1 - Math.pow(1 + r, -n)) / r);
+}
+
+function monthlyFromLoan(principal, annualRate, years) {
+  const p = Math.max(0, Number(principal) || 0);
+  const n = Math.max(0, Math.round((Number(years) || 0) * 12));
+  if (p <= 0 || n <= 0) return 0;
+  const r = (Number(annualRate) || 0) / 12;
+  if (r <= 0) return p / n;
+  return (p * r) / (1 - Math.pow(1 + r, -n));
+}
+
+function evaluateScenario(rawConfig) {
+  const config = normalizeConfig(rawConfig);
+  const ehg = computeEHG(config.householdIncome, config.profile);
+
+  const isHdb = config.loanType === 'hdb';
+  const stressRate = isHdb ? HDB_STRESS_RATE : BANK_STRESS_RATE;
+  const actualRate = isHdb ? HDB_ACTUAL_RATE : BANK_STRESS_RATE;
+  const effectiveTenure = isHdb ? Math.min(25, config.tenureYears) : config.tenureYears;
+  const tenureClamped = isHdb && config.tenureYears > 25;
+
+  // MAS LTV limit: 75% up to 25y; Bank loans >25y drop to 55% LTV (10% min cash).
+  const ltv = !isHdb && effectiveTenure > 25 ? 0.55 : 0.75;
+  const minCashPct = isHdb ? 0 : (ltv < 0.75 ? 0.10 : 0.05);
+
+  const roundCents = x => Math.round(x * 100) / 100;
+  const msrCap = roundCents(config.householdIncome * MSR_RATIO);
+  const tdsrTotalCap = roundCents(config.householdIncome * TDSR_RATIO);
+  const tdsrRemaining = roundCents(Math.max(0, tdsrTotalCap - config.existingDebt));
+  const bindingMonthly = roundCents(Math.max(0, Math.min(msrCap, tdsrRemaining)));
+
+  let bindingRule = 'msr';
+  if (bindingMonthly <= 0) bindingRule = 'zero';
+  else if (tdsrRemaining < msrCap) bindingRule = 'tdsr';
+  else if (Math.abs(tdsrRemaining - msrCap) < 0.5) bindingRule = 'equal';
+
+  const maxLoan = Math.floor(pvFromMonthly(bindingMonthly, stressRate, effectiveTenure));
+  const actualMonthly = Math.round(monthlyFromLoan(maxLoan, actualRate, effectiveTenure));
+  const maxFlatPrice = ltv > 0 ? Math.floor(maxLoan / ltv) : 0;
+  const totalDownpayment = Math.max(0, maxFlatPrice - maxLoan);
+  const minCashDownpayment = Math.ceil(maxFlatPrice * minCashPct);
+  const cpfOrCashPortion = Math.max(0, totalDownpayment - minCashDownpayment);
+  const ehgUsed = Math.min(ehg.amount, cpfOrCashPortion);
+  const remainingCpfOrCash = Math.max(0, cpfOrCashPortion - ehgUsed);
+
+  let status = 'ok';
+  if (config.householdIncome <= 0 || bindingMonthly <= 0) status = 'blocked';
+  else if (!ehg.eligible) status = 'over_ehg';
+  else if (bindingRule === 'tdsr') status = 'tdsr_bound';
+  else if (ehg.headroomToCeiling <= 500) status = 'near_ceiling';
+
+  return {
+    config,
+    ehg,
+    loan: {
+      loanType: config.loanType,
+      stressRate,
+      actualRate,
+      effectiveTenure,
+      tenureClamped,
+      ltv,
+      minCashPct,
+      msrCap,
+      tdsrTotalCap,
+      tdsrRemaining,
+      bindingMonthly,
+      bindingRule,
+      maxLoan,
+      actualMonthly,
+      maxFlatPrice,
+      totalDownpayment,
+      minCashDownpayment,
+      ehgUsed,
+      remainingCpfOrCash
+    },
+    status
+  };
+}
+
+function buildCurve(rawConfig) {
+  const config = normalizeConfig(rawConfig);
+  const points = [];
+  for (let inc = 500; inc <= 14000; inc += 250) {
+    const res = evaluateScenario({ ...config, householdIncome: inc });
+    points.push({
+      income: inc,
+      ehg: res.ehg.amount,
+      maxLoan: res.loan.maxLoan,
+      maxPrice: res.loan.maxFlatPrice,
+      bindingMonthly: res.loan.bindingMonthly,
+      bindingRule: res.loan.bindingRule
+    });
+  }
+  return points;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    EHG_FAMILY_TIERS,
+    MSR_RATIO,
+    TDSR_RATIO,
+    HDB_STRESS_RATE,
+    HDB_ACTUAL_RATE,
+    BANK_STRESS_RATE,
+    BTO_INCOME_CEILING_FAMILY,
+    BTO_INCOME_CEILING_SINGLE,
+    normalizeConfig,
+    computeEHG,
+    pvFromMonthly,
+    monthlyFromLoan,
+    evaluateScenario,
+    buildCurve
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-bto-grant.language';
+const stateKey = 'sg-bto-grant.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  profile: 'family',
+  loanType: 'hdb',
+  tenureYears: 25,
+  householdIncome: 6500,
+  existingDebt: 400,
+  inspectIncome: 6500
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:sg-bto-grant:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sg-bto-grant:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sg-bto-grant:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatSGD(amount) {
+  return 'S$' + Math.round(amount).toLocaleString('en-US');
+}
+
+function formatNum(amount) {
+  return Math.round(amount).toLocaleString('en-US');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-bto-grant', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:sg-bto-grant:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:sg-bto-grant:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(result) {
+  const svg = el('grantSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 246;
+  const pad = { top: 28, right: 54, bottom: 28, left: 52 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const minInc = 500;
+  const maxInc = 14000;
+  const maxEhg = 120000;
+  const maxLoanAxis = 1200000;
+
+  const xOf = inc => pad.left + ((Math.min(maxInc, Math.max(minInc, inc)) - minInc) / (maxInc - minInc)) * plotW;
+  const yEhg = g => pad.top + (1 - Math.min(maxEhg, Math.max(0, g)) / maxEhg) * plotH;
+  const yLoan = l => pad.top + (1 - Math.min(maxLoanAxis, Math.max(0, l)) / maxLoanAxis) * plotH;
+
+  const nodes = [];
+  const points = buildCurve(state);
+
+  // Horizontal gridlines (left: EHG $0..$120k, right: Loan $0..$1.2M)
+  for (let i = 0; i <= 4; i++) {
+    const ehgVal = i * 30000;
+    const loanVal = i * 300000;
+    const y = yEhg(ehgVal);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#2f5746', 'font-size': 10.5
+    }, '$' + (ehgVal / 1000) + 'k'));
+    nodes.push(svgEl('text', {
+      x: W - pad.right + 8, y: y + 4,
+      'text-anchor': 'start', fill: '#8a631c', 'font-size': 10.5
+    }, loanVal === 0 ? '$0' : '$' + (loanVal / 1000000).toFixed(1).replace('.0', '') + 'M'));
+  }
+
+  // X-axis labels ($1k, $3k, $6k, $9k, $12k, $14k)
+  for (const val of [1000, 3000, 6000, 9000, 12000, 14000]) {
+    const x = xOf(val);
+    nodes.push(svgEl('text', {
+      x, y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10.5
+    }, '$' + (val / 1000) + 'k'));
+  }
+
+  // EHG ceiling vertical marker
+  const ceilX = xOf(result.ehg.ceiling);
+  nodes.push(svgEl('line', {
+    x1: ceilX, y1: pad.top, x2: ceilX, y2: H - pad.bottom,
+    stroke: '#a63429', 'stroke-width': 1.3, 'stroke-dasharray': '4 3', 'stroke-opacity': 0.7
+  }));
+  nodes.push(svgEl('text', {
+    x: ceilX, y: 16, 'text-anchor': 'middle',
+    fill: '#a63429', 'font-size': 10.5, 'font-weight': 700
+  }, 'EHG Max $' + (result.ehg.ceiling / 1000).toFixed(1).replace('.0', '') + 'k'));
+
+  // Max Loan dashed curve (gold)
+  const loanPts = points.map(p => `${xOf(p.income).toFixed(1)},${yLoan(p.maxLoan).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#8a631c', 'stroke-width': 2.1,
+    'stroke-dasharray': '5 4', 'stroke-linejoin': 'round', points: loanPts
+  }));
+
+  // EHG step curve (green)
+  const ehgPts = points.map(p => `${xOf(p.income).toFixed(1)},${yEhg(p.ehg).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#2f5746', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: ehgPts
+  }));
+
+  // Inspected income crosshair + dots
+  const inspEval = evaluateScenario({ ...state, householdIncome: state.inspectIncome });
+  const ix = xOf(inspEval.config.householdIncome);
+  nodes.push(svgEl('line', {
+    x1: ix, y1: pad.top, x2: ix, y2: H - pad.bottom,
+    stroke: '#252f28', 'stroke-width': 1, 'stroke-opacity': 0.35
+  }));
+  nodes.push(svgEl('circle', {
+    cx: ix, cy: yEhg(inspEval.ehg.amount), r: 5.5,
+    fill: '#fffef9', stroke: '#2f5746', 'stroke-width': 2.4
+  }));
+  nodes.push(svgEl('circle', {
+    cx: ix, cy: yLoan(inspEval.loan.maxLoan), r: 5,
+    fill: '#fffef9', stroke: '#8a631c', 'stroke-width': 2.2
+  }));
+
+  // Current household income marker dot
+  if (state.householdIncome >= minInc && state.householdIncome <= maxInc) {
+    const cx = xOf(state.householdIncome);
+    nodes.push(svgEl('circle', {
+      cx, cy: yEhg(result.ehg.amount), r: 4.5,
+      fill: result.ehg.eligible ? '#2f5746' : '#a63429',
+      stroke: '#fffef9', 'stroke-width': 1.5
+    }));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function ruleLabel(rule, t) {
+  if (rule === 'tdsr') return t.ruleTdsr;
+  if (rule === 'equal') return t.ruleEqual;
+  if (rule === 'zero') return t.ruleZero;
+  return t.ruleMsr;
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluateScenario(state);
+  state = result.config;
+
+  const pill = el('statusPill');
+  const statusMap = {
+    ok: t.statusOk,
+    near_ceiling: t.statusNearCeiling,
+    tdsr_bound: t.statusTdsrBound,
+    over_ehg: t.statusOverEhg,
+    blocked: t.statusBlocked
+  };
+  pill.dataset.status = result.status;
+  pill.textContent = statusMap[result.status];
+
+  el('ehgValue').textContent = formatSGD(result.ehg.amount);
+  const nextStepEl = el('ehgNextStep');
+  if (result.ehg.reason === 'no_income') {
+    el('ehgSub').textContent = t.ehgZeroNoIncome;
+    nextStepEl.hidden = true;
+  } else if (result.ehg.reason === 'over_ceiling') {
+    el('ehgSub').textContent = t.ehgZeroOver.replace('{ceiling}', formatNum(result.ehg.ceiling));
+    nextStepEl.hidden = true;
+  } else {
+    el('ehgSub').textContent = t.ehgTierTag
+      .replace('{min}', formatNum(result.ehg.tierMin))
+      .replace('{max}', formatNum(result.ehg.tierMax))
+      .replace('{headroom}', formatNum(result.ehg.headroomToCeiling));
+    if (result.ehg.nextLowerThreshold !== null && result.ehg.nextHigherGrant !== null) {
+      const diff = result.ehg.nextHigherGrant - result.ehg.amount;
+      nextStepEl.textContent = t.ehgNextStep
+        .replace('{prevCap}', formatNum(result.ehg.nextLowerThreshold))
+        .replace('{diff}', formatNum(diff));
+      nextStepEl.hidden = false;
+    } else {
+      nextStepEl.hidden = true;
+    }
+  }
+
+  el('maxLoanValue').textContent = formatSGD(result.loan.maxLoan);
+  el('loanSub').textContent = t.loanStressNote
+    .replace('{monthly}', formatNum(result.loan.bindingMonthly))
+    .replace('{rule}', ruleLabel(result.loan.bindingRule, t))
+    .replace('{rate}', (result.loan.stressRate * 100).toFixed(1))
+    .replace('{tenure}', String(result.loan.effectiveTenure));
+
+  const extraNotes = [];
+  if (state.loanType === 'hdb') {
+    extraNotes.push(t.loanActualNote.replace('{actual}', formatNum(result.loan.actualMonthly)));
+  }
+  if (result.loan.tenureClamped) extraNotes.push(t.tenureClampedNote);
+  if (state.loanType === 'bank' && result.loan.ltv < 0.75) extraNotes.push(t.bankLtvReducedNote);
+  el('loanActualSub').textContent = extraNotes.join(' · ');
+
+  const ltvPct = Math.round(result.loan.ltv * 100);
+  el('heroPriceLabel').textContent = t.heroPriceLabel.replace('{ltv}', String(ltvPct));
+  el('maxPriceValue').textContent = formatSGD(result.loan.maxFlatPrice);
+
+  for (const btn of document.querySelectorAll('[data-profile]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.profile === state.profile));
+  }
+  for (const btn of document.querySelectorAll('[data-loan-type]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.loanType === state.loanType));
+  }
+  for (const btn of document.querySelectorAll('[data-tenure]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.tenure) === state.tenureYears));
+  }
+
+  const incomeInput = el('income');
+  if (document.activeElement !== incomeInput) incomeInput.value = String(state.householdIncome);
+  el('incomeRange').value = String(Math.min(14000, state.householdIncome));
+
+  const debtInput = el('debt');
+  if (document.activeElement !== debtInput) debtInput.value = String(state.existingDebt);
+  el('debtRange').value = String(Math.min(6000, state.existingDebt));
+
+  // Inspector & breakdown grid
+  el('inspectIncome').value = String(state.inspectIncome);
+  el('inspectVal').textContent = formatSGD(state.inspectIncome);
+  const insp = evaluateScenario({ ...state, householdIncome: state.inspectIncome });
+
+  el('bdEhgVal').textContent = formatSGD(insp.ehg.amount);
+  el('bdMsrVal').textContent = formatSGD(insp.loan.msrCap);
+  el('bdTdsrVal').textContent = formatSGD(insp.loan.tdsrRemaining);
+  const downPct = Math.round((1 - insp.loan.ltv) * 100);
+  el('bdDownpayLabel').textContent = t.bdDownpay.replace('{pct}', String(downPct));
+  el('bdDownpayVal').textContent = formatSGD(insp.loan.totalDownpayment);
+  el('bdDownpaySub').textContent = insp.config.loanType === 'hdb'
+    ? t.downpaySubHdb.replace('{rem}', formatNum(insp.loan.remainingCpfOrCash))
+    : t.downpaySubBank
+        .replace('{cash}', formatNum(insp.loan.minCashDownpayment))
+        .replace('{cashPct}', String(Math.round(insp.loan.minCashPct * 100)));
+
+  renderChart(result);
+}
+
+for (const btn of document.querySelectorAll('[data-profile]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, profile: btn.dataset.profile });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-loan-type]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, loanType: btn.dataset.loanType });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-tenure]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, tenureYears: Number(btn.dataset.tenure) });
+    saveState();
+    render();
+  };
+}
+
+function updateIncome(next) {
+  const clean = Math.max(0, Math.min(20000, Math.round(next)));
+  const snappedInspect = Math.min(14000, Math.max(500, Math.round(clean / 250) * 250));
+  state = normalizeConfig({ ...state, householdIncome: clean, inspectIncome: snappedInspect });
+  saveState();
+  render();
+}
+
+el('incomeDown').onclick = () => updateIncome(state.householdIncome - 500);
+el('incomeUp').onclick = () => updateIncome(state.householdIncome + 500);
+el('income').oninput = () => {
+  const v = Number(el('income').value);
+  if (Number.isFinite(v) && v >= 0) updateIncome(v);
+};
+el('income').onblur = () => { el('income').value = String(state.householdIncome); };
+el('incomeRange').oninput = () => updateIncome(Number(el('incomeRange').value));
+
+function updateDebt(next) {
+  const clean = Math.max(0, Math.min(15000, Math.round(next)));
+  state = normalizeConfig({ ...state, existingDebt: clean });
+  saveState();
+  render();
+}
+
+el('debtDown').onclick = () => updateDebt(state.existingDebt - 200);
+el('debtUp').onclick = () => updateDebt(state.existingDebt + 200);
+el('debt').oninput = () => {
+  const v = Number(el('debt').value);
+  if (Number.isFinite(v) && v >= 0) updateDebt(v);
+};
+el('debt').onblur = () => { el('debt').value = String(state.existingDebt); };
+el('debtRange').oninput = () => updateDebt(Number(el('debtRange').value));
+
+el('inspectIncome').oninput = () => {
+  state = normalizeConfig({ ...state, inspectIncome: Number(el('inspectIncome').value) });
+  saveState();
+  render();
+};
+
+function scrubSvg(clientX) {
+  const svg = el('grantSvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const t = Math.max(0, Math.min(1, (svgX - 52) / (640 - 52 - 54)));
+  const inc = Math.round((500 + t * 13500) / 250) * 250;
+  state = normalizeConfig({ ...state, inspectIncome: inc });
+  saveState();
+  render();
+}
+
+el('grantSvg').addEventListener('pointerdown', e => {
+  scrubSvg(e.clientX);
+});
+
+el('share').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateScenario(state);
+  const profileMap = {
+    family: t.profileFamily,
+    single: t.profileSingle,
+    mixed: t.profileMixed
+  };
+  const loanLabel = state.loanType === 'hdb' ? t.loanHdb : t.loanBank;
+  const summary = t.summaryTemplate
+    .replace('{profile}', profileMap[state.profile])
+    .replace('{income}', formatNum(state.householdIncome))
+    .replace('{debt}', formatNum(state.existingDebt))
+    .replace('{ehg}', formatNum(res.ehg.amount))
+    .replace('{loanType}', loanLabel)
+    .replace('{tenure}', String(res.loan.effectiveTenure))
+    .replace('{rate}', (res.loan.stressRate * 100).toFixed(1))
+    .replace('{loan}', formatNum(res.loan.maxLoan))
+    .replace('{rule}', ruleLabel(res.loan.bindingRule, t))
+    .replace('{monthly}', formatNum(res.loan.bindingMonthly))
+    .replace('{ltv}', String(Math.round(res.loan.ltv * 100)))
+    .replace('{price}', formatNum(res.loan.maxFlatPrice));
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.appTitle, text: summary });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(summary);
+      showToast(t.shareCopied);
+    } else {
+      showToast(t.shareFailed);
+    }
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sg-bto-grant-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
