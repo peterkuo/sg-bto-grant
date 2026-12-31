@@ -752,6 +752,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -786,7 +787,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -885,7 +886,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}"
+    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}",
+    "shareApp": "Share this app"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -978,7 +980,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
-    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}"
+    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}",
+    "shareApp": "分享这个 App"
   }
 };
 
@@ -1758,6 +1761,20 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>

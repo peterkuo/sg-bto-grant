@@ -94,7 +94,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}"
+    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}",
+    "shareApp": "Share this app"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -187,7 +188,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
-    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}"
+    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}",
+    "shareApp": "分享这个 App"
   }
 };
 
