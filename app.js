@@ -16,7 +16,8 @@ const DEFAULT_STATE = Object.freeze({
   tenureYears: 25,
   householdIncome: 6500,
   existingDebt: 400,
-  inspectIncome: 6500
+  inspectIncome: 6500,
+  continuouslyEmployed12m: true
 });
 
 let state = loadState();
@@ -49,16 +50,41 @@ function showToast(message, options = {}) {
   }, durationMs);
 }
 
+function readPublicHashOverrides() {
+  try {
+    const raw = location.hash ? location.hash.slice(1) : '';
+    if (!raw) return null;
+    const params = new URLSearchParams(raw);
+    const patch = {};
+    const p = params.get('profile');
+    if (p && ['family', 'single', 'mixed'].includes(p)) patch.profile = p;
+    const lt = params.get('loanType');
+    if (lt && ['hdb', 'bank'].includes(lt)) patch.loanType = lt;
+    const ty = params.get('tenureYears');
+    if (ty && ['15', '20', '25', '30'].includes(ty)) patch.tenureYears = Number(ty);
+    const emp = params.get('continuouslyEmployed12m');
+    if (emp === 'true' || emp === 'false') patch.continuouslyEmployed12m = emp === 'true';
+    return Object.keys(patch).length ? patch : null;
+  } catch {
+    return null;
+  }
+}
+
 function loadState() {
+  let base = normalizeConfig(DEFAULT_STATE);
   try {
     const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        base = normalizeConfig(parsed);
+      }
+    }
   } catch {
-    return normalizeConfig(DEFAULT_STATE);
+    base = normalizeConfig(DEFAULT_STATE);
   }
+  const hashPatch = readPublicHashOverrides();
+  return hashPatch ? normalizeConfig({ ...base, ...hashPatch }) : base;
 }
 
 function saveState() {
@@ -265,7 +291,10 @@ function render() {
 
   el('ehgValue').textContent = formatSGD(result.ehg.amount);
   const nextStepEl = el('ehgNextStep');
-  if (result.ehg.reason === 'no_income') {
+  if (result.ehg.reason === 'not_employed_12m') {
+    el('ehgSub').textContent = t.ehgNotEmployed;
+    nextStepEl.hidden = true;
+  } else if (result.ehg.reason === 'no_income') {
     el('ehgSub').textContent = t.ehgZeroNoIncome;
     nextStepEl.hidden = true;
   } else if (result.ehg.reason === 'over_ceiling') {
@@ -315,10 +344,12 @@ function render() {
   for (const btn of document.querySelectorAll('[data-tenure]')) {
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.tenure) === state.tenureYears));
   }
+  const empBox = el('employed12m');
+  if (empBox) empBox.checked = Boolean(state.continuouslyEmployed12m);
 
   const incomeInput = el('income');
   if (document.activeElement !== incomeInput) incomeInput.value = String(state.householdIncome);
-  el('incomeRange').value = String(Math.min(14000, state.householdIncome));
+  syncAmountRange(el('incomeRange'), document.getElementById('income'), state.householdIncome);
 
   const debtInput = el('debt');
   if (document.activeElement !== debtInput) debtInput.value = String(state.existingDebt);
@@ -365,6 +396,44 @@ for (const btn of document.querySelectorAll('[data-tenure]')) {
     state = normalizeConfig({ ...state, tenureYears: Number(btn.dataset.tenure) });
     saveState();
     render();
+  };
+}
+
+const employed12mBox = el('employed12m');
+if (employed12mBox) {
+  employed12mBox.onchange = () => {
+    state = normalizeConfig({ ...state, continuouslyEmployed12m: employed12mBox.checked });
+    saveState();
+    render();
+  };
+}
+
+const helpShareAppBtn = el('helpShareApp');
+if (helpShareAppBtn) {
+  helpShareAppBtn.onclick = async () => {
+    const shareUrl = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? (location.origin + location.pathname)
+      : location.href;
+    const title = document.title || '';
+    const t = messages[currentLang()];
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText || typeof document.execCommand === 'function') {
+        await copyTextWithFallback(shareUrl);
+        showToast(t.shareCopied);
+      } else {
+        showToast(t.shareFailed);
+      }
+    } catch {
+      showToast(t.shareFailed);
+    }
   };
 }
 
@@ -457,8 +526,8 @@ el('share').onclick = async () => {
     }
   }
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(summary);
+    if (navigator.clipboard?.writeText || typeof document.execCommand === 'function') {
+      await copyTextWithFallback(summary);
       showToast(t.shareCopied);
     } else {
       showToast(t.shareFailed);
@@ -509,3 +578,40 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Use the existing input domain. Anchor the native step grid at the accepted
+// amount so a keyboard step and its reverse preserve any fractional offset.
+function syncAmountRange(range, input, value) {
+  const low = Number(input.min);
+  const high = Number(input.max);
+  const step = Number(range.step);
+  const valid = Number.isFinite(value) && value >= low && value <= high;
+  range.disabled = !valid;
+  if (!valid) return;
+  const below = Math.floor((value - low) / step + 1e-8);
+  const above = Math.floor((high - value) / step + 1e-8);
+  range.min = String(Number((value - below * step).toFixed(8)));
+  range.max = String(Number((value + above * step).toFixed(8)));
+  range.value = String(value);
+}
+
+async function copyTextWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch (error) {
+    const focus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    try {
+      (document.querySelector('dialog:modal') || document.body).append(field);
+      field.select();
+      if (!document.execCommand('copy')) throw error;
+    } finally {
+      field.remove();
+      focus?.focus({ preventScroll: true });
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SG-BTO-GRANT-AMOUNT-001",
+      "regional": true
+    },
+    "incomeGuard": {
+      "kind": "field",
+      "basis": "SG-BTO-GRANT-FIELD-INCOME-001",
+      "regional": true
+    },
+    "debtGuard": {
+      "kind": "field",
+      "basis": "SG-BTO-GRANT-FIELD-DEBT-001",
+      "regional": true
+    },
+    "familyEhgTopCliff": {
+      "kind": "boundary",
+      "basis": "SG-BTO-GRANT-BOUNDARY-EHG-1500",
+      "regional": true
+    },
+    "familyEhgCeiling": {
+      "kind": "boundary",
+      "basis": "SG-BTO-GRANT-BOUNDARY-EHG-9000",
+      "regional": true
+    },
+    "singleEhgCeiling": {
+      "kind": "boundary",
+      "basis": "SG-BTO-GRANT-BOUNDARY-SINGLE-4500",
+      "regional": true
+    }
+  }
+}

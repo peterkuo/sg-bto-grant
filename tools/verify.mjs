@@ -398,3 +398,59 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('calculator-kit single engine metadata, 12m employment guard, and exact bank 30y LTV55 fix', () => {
+  assert.equal(calc.LAW_META.region, 'SG');
+  assert.equal(calc.LAW_META.ruleSetId, 'sg-ehg-2024-2026');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.equal(calc.STORAGE_KEYS.stateV1, 'sg-bto-grant.state.v1');
+  assert.equal(calc.STORAGE_KEYS.language, 'sg-bto-grant.language');
+
+  // Unemployed 12m disqualifies EHG while preserving independent loan capacity
+  const unemp = calc.evaluateScenario({
+    profile: 'family', loanType: 'hdb', tenureYears: 25, householdIncome: 5000, existingDebt: 0, continuouslyEmployed12m: false
+  });
+  assert.equal(unemp.ehg.amount, 0);
+  assert.equal(unemp.ehg.eligible, false);
+  assert.equal(unemp.ehg.reason, 'not_employed_12m');
+  assert.ok(unemp.loan.maxLoan > 315000);
+
+  // Regression: SG-BUGFIX-BANK30Y-EXACT-LTV55 (legacy Math.floor(219934 / 0.55) gave 399879 instead of exact 399880)
+  const bankFix = calc.evaluateScenario({
+    profile: 'family', loanType: 'bank', tenureYears: 30, householdIncome: 3500, existingDebt: 0
+  });
+  assert.equal(bankFix.loan.maxLoan, 219934);
+  assert.equal(bankFix.loan.maxFlatPrice, 399880);
+  assert.equal(bankFix.loan.totalDownpayment, 179946);
+  assert.equal(bankFix.loan.minCashDownpayment, 39988);
+  assert.equal(bankFix.loan.ehgUsed, 90000);
+  assert.equal(bankFix.loan.remainingCpfOrCash, 49958);
+});
+
+test('legacy state.v1 lossless upgrade, rollback compatibility, and public-only hash parsing', () => {
+  const legacySaved = {
+    schemaVersion: 1,
+    profile: 'mixed',
+    loanType: 'bank',
+    tenureYears: 30,
+    householdIncome: 7200,
+    existingDebt: 950,
+    inspectIncome: 7250
+  };
+  const upgraded = calc.normalizeConfig(legacySaved);
+  assert.equal(upgraded.continuouslyEmployed12m, true);
+  assert.equal(upgraded.householdIncome, 7200);
+  assert.equal(upgraded.profile, 'mixed');
+  assert.equal(upgraded.tenureYears, 30);
+
+  const modified = calc.normalizeConfig({ ...upgraded, continuouslyEmployed12m: false, householdIncome: 6800 });
+  assert.equal(modified.schemaVersion, 1);
+  assert.equal(modified.continuouslyEmployed12m, false);
+  assert.equal(modified.householdIncome, 6800);
+
+  // Ensure app.js hash override strictly excludes private monetary fields
+  const appSrc = read('app.js');
+  const hashFn = appSrc.match(/function readPublicHashOverrides\(\)\s*\{[\s\S]*?\n\}/)?.[0] || '';
+  assert.ok(hashFn, 'readPublicHashOverrides must exist in app.js');
+  assert.doesNotMatch(hashFn, /householdIncome|existingDebt|inspectIncome/);
+});

@@ -20,6 +20,8 @@ const messages = {
     "heroLoanLabel": "Max Eligible Loan",
     "heroPriceLabel": "Max Flat Price ({ltv}% LTV)",
     "ehgZeroNoIncome": "Requires 12 months continuous employment income",
+    "ehgNotEmployed": "EHG requires at least one applicant employed continuously for 12 months",
+    "employed12mLabel": "Continuously employed for 12 months (EHG requirement)",
     "ehgZeroOver": "Exceeds S${ceiling}/mo EHG income ceiling",
     "ehgTierTag": "Tier S${min}–S${max} · S${headroom} below ceiling",
     "ehgNextStep": "Drop ≤ S${prevCap}/mo for +S${diff} EHG",
@@ -94,7 +96,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}"
+    "summaryTemplate": "SG HDB Grant & MSR/TDSR ({profile})\nIncome: S${income}/mo · Debts: S${debt}/mo\nEHG Grant: S${ehg}\nMax {loanType} ({tenure}y @ {rate}% stress): S${loan} ({rule}: S${monthly}/mo)\nMax Flat Price ({ltv}% LTV): S${price}",
+    "shareApp": "Share this app"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -113,6 +116,8 @@ const messages = {
     "heroLoanLabel": "最高可贷额度",
     "heroPriceLabel": "对应最高房价 ({ltv}% LTV)",
     "ehgZeroNoIncome": "须具备连续 12 个月受雇收入",
+    "ehgNotEmployed": "EHG 须至少一位申请人连续受雇满 12 个月",
+    "employed12mLabel": "连续受雇满 12 个月（EHG 申请条件）",
     "ehgZeroOver": "超出 S${ceiling}/月 EHG 收入顶限",
     "ehgTierTag": "S${min}–S${max} 档位 · 距顶限余 S${headroom}",
     "ehgNextStep": "月入 ≤ S${prevCap} 可多拿 S${diff} EHG",
@@ -187,7 +192,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
-    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}"
+    "summaryTemplate": "新加坡组屋津贴与 MSR/TDSR ({profile})\n家庭月入: S${income} · 现有月债: S${debt}\nEHG 津贴: S${ehg}\n最高{loanType} ({tenure}年 @ {rate}% 压测): S${loan} ({rule}上限: S${monthly}/月)\n对应最高房价 ({ltv}% LTV): S${price}",
+    "shareApp": "分享这个 App"
   }
 };
 

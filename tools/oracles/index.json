@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-bto-grant",
+  "cases": [
+    {
+      "id": "SG-EHG-FAMILY-1500-MAX",
+      "kind": "official-boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "LAW-SPEC-Case1"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "1500",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "120000",
+        "ehgEligible": true,
+        "ehgCeiling": "9000",
+        "bindingMonthlyCents": "45000",
+        "bindingRule": "msr",
+        "maxLoan": "94894"
+      },
+      "derivation": [
+        "HDB Aug 2024–2026 table: First-Timer Family income <= S$1,500 receives max EHG S$120,000.",
+        "MSR 30% of S$1,500 = S$450.00/mo; TDSR 55% = S$825.00/mo -> MSR binds at S$450.00.",
+        "PV at 3.0% HDB stress rate over 300 months = floor(450 * (1 - 1.0025^-300) / 0.0025) = S$94894."
+      ]
+    },
+    {
+      "id": "SG-EHG-FAMILY-1501-STEP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "1501",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "110000",
+        "ehgTierMin": "1501",
+        "ehgTierMax": "2000",
+        "ehgNextHigherGrant": "120000",
+        "ehgNextLowerThreshold": "1500"
+      },
+      "derivation": [
+        "First-Timer Family income S$1,501 falls in S$1,501–S$2,000 tier -> EHG S$110,000.",
+        "Dropping S$1 to S$1,500 recovers S$120,000 (+S$10,000 cliff)."
+      ]
+    },
+    {
+      "id": "SG-EHG-FAMILY-9000-MIN",
+      "kind": "official-boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "LAW-SPEC-Case2"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "9000",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "5000",
+        "ehgEligible": true,
+        "headroomToCeiling": "0",
+        "status": "near_ceiling"
+      },
+      "derivation": [
+        "HDB Aug 2024–2026 table: Exact ceiling S$9,000 lies in S$8,501–S$9,000 tier -> minimum EHG S$5,000.",
+        "Headroom to ceiling = 9,000 - 9,000 = 0 (<= 500 -> near_ceiling)."
+      ]
+    },
+    {
+      "id": "SG-EHG-FAMILY-9500-OVER",
+      "kind": "official-boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "LAW-SPEC-Case3"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "9500",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "0",
+        "ehgEligible": false,
+        "ehgReason": "over_ceiling",
+        "status": "over_ehg"
+      },
+      "derivation": [
+        "Income S$9,500 > S$9,000 statutory family ceiling -> EHG = S$0 (not eligible)."
+      ]
+    },
+    {
+      "id": "SG-EHG-SINGLE-750-MAX",
+      "kind": "official-boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "LAW-SPEC-Case4"
+      ],
+      "input": {
+        "profile": "single",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "750",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "60000",
+        "ehgCeiling": "4500",
+        "ehgMaxGrant": "60000",
+        "ehgEligible": true,
+        "ehgTierMin": "1",
+        "ehgTierMax": "750"
+      },
+      "derivation": [
+        "Single (35+) income <= S$750 receives max EHG S$60,000 (half of family bracket & grant)."
+      ]
+    },
+    {
+      "id": "SG-EHG-SINGLE-4500-MIN",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "CPF-EHG-S2"
+      ],
+      "input": {
+        "profile": "single",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "4500",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "2500",
+        "ehgEligible": true,
+        "ehgTierMin": "4251",
+        "ehgTierMax": "4500"
+      },
+      "derivation": [
+        "Single (35+) exact ceiling S$4,500 maps to S$4,251–S$4,500 tier -> S$2,500."
+      ]
+    },
+    {
+      "id": "SG-EHG-SINGLE-4600-OVER",
+      "kind": "official-boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-EHG-S2",
+        "LAW-SPEC-Case5"
+      ],
+      "input": {
+        "profile": "single",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "4600",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "0",
+        "ehgEligible": false,
+        "ehgReason": "over_ceiling"
+      },
+      "derivation": [
+        "Single (35+) income S$4,600 exceeds S$4,500 ceiling -> EHG = S$0."
+      ]
+    },
+    {
+      "id": "SG-EHG-MIXED-3000",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "CPF-EHG-S2"
+      ],
+      "input": {
+        "profile": "mixed",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "3000",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "47500",
+        "ehgCeiling": "9000",
+        "ehgMaxGrant": "60000",
+        "ehgEligible": true
+      },
+      "derivation": [
+        "1st+2nd Timer couple: combined S$3,000 halved to S$1,500 on Singles scale -> S$47,500 (50% of family S$95,000 tier)."
+      ]
+    },
+    {
+      "id": "SG-EHG-UNEMPLOYED-12M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "LAW-SPEC-3.3"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "5000",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": false
+      },
+      "expected": {
+        "ehgAmount": "0",
+        "ehgEligible": false,
+        "ehgReason": "not_employed_12m",
+        "maxLoan": "316314"
+      },
+      "derivation": [
+        "LAW-SPEC 3.3: continuouslyEmployed12m = false disqualifies EHG (S$0) while MSR/TDSR income assessment remains independent."
+      ]
+    },
+    {
+      "id": "SG-LOAN-FAMILY-6500-MSR",
+      "kind": "normal",
+      "origin": "independent-reference-formula",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HDB-EHG-S1",
+        "MAS-MSR-TDSR"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "25",
+        "householdIncome": "6500",
+        "existingDebt": "400",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "ehgAmount": "40000",
+        "msrCapCents": "195000",
+        "tdsrRemainingCents": "317500",
+        "bindingMonthlyCents": "195000",
+        "bindingRule": "msr",
+        "ltvPct": "75",
+        "maxLoan": "411209",
+        "actualMonthly": "1866",
+        "maxFlatPrice": "548278"
+      },
+      "derivation": [
+        "Family S$6,500 -> EHG S$40,000; MSR 30% = S$1,950.00; TDSR 55% - 400 = S$3,175.00 -> MSR binds.",
+        "HDB 3.0% stress rate, 25y = 300m annuity PV; actual 2.6% payment; 75% LTV flat price ceiling."
+      ]
+    },
+    {
+      "id": "SG-LOAN-FAMILY-6500-TDSR",
+      "kind": "boundary",
+      "origin": "independent-reference-formula",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MAS-MSR-TDSR"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "hdb",
+        "tenureYears": "30",
+        "householdIncome": "6500",
+        "existingDebt": "2000",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "effectiveTenure": "25",
+        "tenureClamped": true,
+        "bindingMonthlyCents": "157500",
+        "bindingRule": "tdsr",
+        "status": "tdsr_bound",
+        "maxLoan": "332130"
+      },
+      "derivation": [
+        "TDSR 55% of S$6,500 = S$3,575; minus S$2,000 debt = S$1,575 (< S$1,950 MSR -> TDSR binds).",
+        "HDB loan tenure 30y is clamped to 25y statutory cap."
+      ]
+    },
+    {
+      "id": "SG-LOAN-BANK-30Y-LTV55",
+      "kind": "boundary",
+      "origin": "independent-reference-formula",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MAS-LTV-55"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "bank",
+        "tenureYears": "30",
+        "householdIncome": "6500",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "effectiveTenure": "30",
+        "tenureClamped": false,
+        "stressRateBps": "400",
+        "ltvPct": "55",
+        "minCashPct": "10",
+        "maxLoan": "408449",
+        "maxFlatPrice": "742634",
+        "minCashDownpayment": "74264"
+      },
+      "derivation": [
+        "Bank loan >25y tenure (30y): MAS 4.0% stress floor, 55% LTV limit, and 10% minimum cash downpayment."
+      ]
+    },
+    {
+      "id": "SG-BUGFIX-BANK30Y-EXACT-LTV55",
+      "kind": "regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-ehg-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MAS-LTV-55",
+        "sg-bto-grant/legacy-ieee754-fix"
+      ],
+      "input": {
+        "profile": "family",
+        "loanType": "bank",
+        "tenureYears": "30",
+        "householdIncome": "3500",
+        "existingDebt": "0",
+        "continuouslyEmployed12m": true
+      },
+      "expected": {
+        "maxLoan": "219934",
+        "maxFlatPrice": "399880",
+        "totalDownpayment": "179946",
+        "minCashDownpayment": "39988",
+        "ehgUsed": "90000",
+        "remainingCpfOrCash": "49958"
+      },
+      "derivation": [
+        "Exact integer check: 219,934 * 100 / 55 = 399,880 exact (legacy Math.floor(219934/0.55) produced 399,879 due to IEEE-754 0.55 drift).",
+        "Total downpayment = 399,880 - 219,934 = 179,946; 10% min cash = 39,988; after S$90,000 EHG -> remaining CPF/Cash = 49,958."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SG-BTO-GRANT-AMOUNT-001",
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "20000",
+      "grouped": [
+        "6,500",
+        6500
+      ]
+    },
+    "fields": {
+      "incomeGuard": {
+        "basis": "SG-BTO-GRANT-FIELD-INCOME-001",
+        "field": "householdIncome",
+        "outputId": "ehgAmount",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "6500",
+          40000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "20001",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "6500.5",
+            null
+          ]
+        ]
+      },
+      "debtGuard": {
+        "basis": "SG-BTO-GRANT-FIELD-DEBT-001",
+        "field": "existingDebt",
+        "outputId": "bindingMonthlyCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "400",
+          195000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "15001",
+            null
+          ],
+          [
+            "xyz",
+            null
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "familyEhgTopCliff": {
+        "basis": "SG-BTO-GRANT-BOUNDARY-EHG-1500",
+        "field": "householdIncome",
+        "outputId": "ehgAmount",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1499",
+          120000
+        ],
+        "at": [
+          "1500",
+          120000
+        ],
+        "after": [
+          "1501",
+          110000
+        ]
+      },
+      "familyEhgCeiling": {
+        "basis": "SG-BTO-GRANT-BOUNDARY-EHG-9000",
+        "field": "householdIncome",
+        "outputId": "ehgAmount",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "8999",
+          5000
+        ],
+        "at": [
+          "9000",
+          5000
+        ],
+        "after": [
+          "9001",
+          0
+        ]
+      },
+      "singleEhgCeiling": {
+        "basis": "SG-BTO-GRANT-BOUNDARY-SINGLE-4500",
+        "field": "householdIncome",
+        "outputId": "ehgAmount",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "profile": "single",
+            "householdIncome": "4499"
+          },
+          2500
+        ],
+        "at": [
+          {
+            "profile": "single",
+            "householdIncome": "4500"
+          },
+          2500
+        ],
+        "after": [
+          {
+            "profile": "single",
+            "householdIncome": "4501"
+          },
+          0
+        ]
+      }
+    }
+  }
+}
